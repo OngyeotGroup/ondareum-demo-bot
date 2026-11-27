@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>온다름 샘플 동물병원 24시간 AI 상담실</title>
+  <script src="https://tailwindcss.com"></script>
+</head>
+<body class="bg-zinc-950 text-zinc-100 flex justify-center items-center min-h-screen">
+  <div class="w-full max-w-md h-[100dvh] bg-zinc-900 flex flex-col border-x border-zinc-800 shadow-2xl">
+    <!-- 헤더 -->
+    <div class="p-4 bg-zinc-900/95 border-b border-zinc-800 flex items-center justify-between">
+      <div>
+        <h1 class="font-bold text-base text-white">온다름 샘플 동물병원 AI 상담실</h1>
+        <div class="flex items-center gap-1.5 mt-0.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span class="text-xs text-emerald-400 font-medium">24시간 실시간 응대중</span>
+        </div>
+      </div>
+      <span class="text-xs px-2.5 py-1 rounded-full bg-zinc-800 text-zinc-400">ONDAREUM AI</span>
+    </div>
+
+    <!-- 채팅 내역 -->
+    <div id="chatBox" class="flex-1 overflow-y-auto p-4 space-y-3">
+      <div class="bg-zinc-800 text-zinc-100 p-3.5 rounded-2xl rounded-tl-sm max-w-[85%] text-sm leading-relaxed">
+        안녕하세요! 온다름 샘플 동물병원 24시간 AI 상담 실장입니다. 진료시간, 예방접종 비용, 주차 안내, 예약 문의를 편하게 말씀해 주세요! 😊
+      </div>
+    </div>
+
+    <!-- 추천 질문 -->
+    <div class="px-4 py-2 flex gap-2 overflow-x-auto border-t border-zinc-800/60 bg-zinc-900">
+      <button onclick="sendMsg('내일 오후 2시 예약 되나요?')" class="shrink-0 text-xs bg-zinc-800 hover:bg-emerald-600/20 hover:text-emerald-300 border border-zinc-700 px-3 py-1.5 rounded-full transition">내일 오후 2시 예약 되나요?</button>
+      <button onclick="sendMsg('강아지 종합백신 비용')" class="shrink-0 text-xs bg-zinc-800 hover:bg-emerald-600/20 hover:text-emerald-300 border border-zinc-700 px-3 py-1.5 rounded-full transition">강아지 종합백신 비용</button>
+      <button onclick="sendMsg('주차장 안내')" class="shrink-0 text-xs bg-zinc-800 hover:bg-emerald-600/20 hover:text-emerald-300 border border-zinc-700 px-3 py-1.5 rounded-full transition">주차장 안내</button>
+    </div>
+
+    <!-- 입력창 -->
+    <form onsubmit="handleSubmit(event)" class="p-3 bg-zinc-900 border-t border-zinc-800 flex gap-2">
+      <input id="userInput" type="text" placeholder="메시지를 입력하세요..." class="flex-1 bg-zinc-800 text-white text-sm rounded-full px-4 py-2.5 focus:outline-none focus:ring-1 focus:ring-emerald-500" />
+      <button type="submit" class="bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-sm px-4 py-2.5 rounded-full transition">전송</button>
+    </form>
+  </div>
+
+  <script>
+    const API_URL = "https://google.com";
+    const chatBox = document.getElementById("chatBox");
+    const userInput = document.getElementById("userInput");
+
+    function addBubble(text, isUser) {
+      const div = document.createElement("div");
+      div.className = isUser
+        ? "ml-auto bg-emerald-500 text-zinc-950 font-medium p-3.5 rounded-2xl rounded-tr-sm max-w-[80%] text-sm leading-relaxed"
+        : "bg-zinc-800 text-zinc-100 p-3.5 rounded-2xl rounded-tl-sm max-w-[85%] text-sm leading-relaxed whitespace-pre-line";
+      div.textContent = text;
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+      return div;
+    }
+
+    async function sendMsg(text) {
+      if (!text.trim()) return;
+      addBubble(text, true);
+      userInput.value = "";
+      const loading = addBubble("AI 상담 실장이 답변을 작성중입니다...", false);
+
+      try {
+        const res = await fetch(`${API_URL}?question=${encodeURIComponent(text)}`);
+        const raw = await res.text();
+        try {
+          const data = JSON.parse(raw);
+          loading.textContent = data.answer || raw;
+        } catch {
+          loading.textContent = raw;
+        }
+      } catch (e) {
+        loading.textContent = "연결이 지연되고 있습니다. 잠시 후 다시 시도해 주세요.";
+      }
+    }
+
+    function handleSubmit(e) {
+      e.preventDefault();
+      sendMsg(userInput.value);
+    }
+  </script>
+</body>
+</html>
